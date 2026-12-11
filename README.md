@@ -4,6 +4,24 @@ ProxMe is a desktop app that manages, tests and uses proxies. It also runs brows
 
 ProxMe is built with Electron. It runs on Windows, macOS and Linux.
 
+## Screenshots
+
+**Proxies** shows every proxy with its status, exit IP, location, network type, fraud score and latency.
+
+![Proxies tab: overview counts and the proxy list](src/img/screenshots/main.png)
+
+**Import** takes a pasted list or a URL that ProxMe downloads again on a schedule.
+
+![Import tab: paste a list and recurring imports](src/img/screenshots/import.png)
+
+**Profiles** makes browser profiles. Each profile uses one proxy and keeps its own session.
+
+![Profiles tab: new browser profile and the profile list](src/img/screenshots/profiles.png)
+
+**System** sends the traffic of the computer through one proxy.
+
+![System tab: system proxy state and the proxy for system traffic](src/img/screenshots/system.png)
+
 ## What it does
 
 - **Import proxy lists.** Paste a list or add a URL that ProxMe downloads again on a schedule.
@@ -159,7 +177,7 @@ PROXME_SMOKE=full npm start     # proxy, WebRTC, user agent and session checks
 src/main/       Electron main process, database, proxy test, relay, windows
 src/preload/    Preload scripts for the app UI and the profile toolbar
 src/renderer/   App UI, profile toolbar and start page
-src/img/        Logo files
+src/img/        Logo files, and the screenshots used in this README
 scripts/        Self-test
 ```
 
