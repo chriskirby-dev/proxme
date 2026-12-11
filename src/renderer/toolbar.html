@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none';"
+    />
+    <title>Toolbar</title>
+    <link rel="stylesheet" href="toolbar.css" />
+  </head>
+  <body>
+    <div class="bar">
+      <img class="logo-mark" src="../img/logo-mark.png" alt="" />
+      <div class="nav">
+        <button id="back" class="icon" title="Back (Alt+←)" aria-label="Back">‹</button>
+        <button id="forward" class="icon" title="Forward (Alt+→)" aria-label="Forward">›</button>
+        <button id="reload" class="icon" title="Reload (F5)" aria-label="Reload">⟳</button>
+      </div>
+      <form id="address-form" class="address-form" autocomplete="off">
+        <span id="security" class="security" title="This window uses the profile proxy only">🔒</span>
+        <input
+          id="address"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          aria-label="Address"
+          placeholder="Search or enter address"
+        />
+      </form>
+      <button id="ip" class="ip" title="Check the exit IP through this profile's proxy">Exit IP</button>
+      <span id="proxy-chip" class="proxy-chip" title="Profile proxy"></span>
+    </div>
+    <script src="toolbar.js"></script>
+  </body>
+</html>

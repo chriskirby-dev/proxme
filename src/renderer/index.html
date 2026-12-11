@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none';"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ProxMe</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <img class="logo" src="../img/logo-mark.png" alt="ProxMe logo" />
+        <div>
+          <h1>ProxMe</h1>
+          <span class="tagline">private proxy manager</span>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Sections">
+        <button class="tab-button active" data-tab="proxies">Proxies</button>
+        <button class="tab-button" data-tab="import">Import</button>
+        <button class="tab-button" data-tab="profiles">Profiles</button>
+        <button class="tab-button" data-tab="system">System</button>
+        <button class="tab-button" data-tab="about">About</button>
+      </nav>
+
+      <div id="encryption-badge" class="badge badge-neutral" title="How proxy credentials are stored">
+        credentials
+      </div>
+      <div
+        id="sticky-bar"
+        class="sticky-bar"
+        role="region"
+        aria-label="Proxy actions and totals"
+        hidden
+      >
+        <div class="sticky-stats">
+          <div class="sticky-stat"><strong id="sticky-total">0</strong><span>total</span></div>
+          <div class="sticky-stat is-working"><strong id="sticky-working">0</strong><span>working</span></div>
+          <div class="sticky-stat is-failed"><strong id="sticky-failed">0</strong><span>failed</span></div>
+          <div class="sticky-stat is-untested"><strong id="sticky-untested">0</strong><span>untested</span></div>
+          <div class="sticky-stat"><strong id="sticky-countries">0</strong><span>locations</span></div>
+        </div>
+        <div class="spacer"></div>
+        <select id="sticky-test-scope" aria-label="What to test" title="What the Test button runs">
+          <option value="untested">Untested</option>
+          <option value="failed">Failed</option>
+          <option value="working">Working (refresh locations)</option>
+          <option value="archived">Archived (re-test all)</option>
+        </select>
+        <button id="sticky-test-run" class="ghost small">Test</button>
+        <button id="sticky-check-bans" class="ghost small">Check bans</button>
+        <button id="sticky-archive-failed" class="ghost small">Archive failed</button>
+        <button id="sticky-delete-failed" class="ghost small danger">Delete failed</button>
+        <button id="sticky-delete-untested" class="ghost small danger">Delete untested</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="tab-proxies" class="tab-panel active">
+        <div class="card stats-card">
+          <h2>Overview</h2>
+          <div class="stats">
+            <div class="stat"><strong id="stat-total">0</strong><span>total</span></div>
+            <div class="stat stat-working"><strong id="stat-working">0</strong><span>working</span></div>
+            <div class="stat stat-failed"><strong id="stat-failed">0</strong><span>failed</span></div>
+            <div class="stat stat-untested"><strong id="stat-untested">0</strong><span>untested</span></div>
+            <div class="stat"><strong id="stat-countries">0</strong><span>locations</span></div>
+          </div>
+          <p class="hint small">
+            Tests and location lookups always go through the proxy itself, so nothing
+            about this machine is exposed to the lookup service. Archived failed proxies
+            stay hidden here and are skipped when they show up on a list again within
+            24 hours of failing. Test failed skips proxies tested in the last two
+            hours; a row's Test button always re-tests. The selector next to Test
+            picks the set: untested, failed, every working proxy for fresh
+            locations, or every archived proxy, which only comes back to the
+            list if it tests working. Delete untested drops the
+            proxies that were never tested at all. Check bans opens Scamalytics in
+            a hidden window through each tested proxy and reads its exit IP's fraud
+            score and blacklist hits; no key is needed, and an APIVoid key is optional.
+          </p>
+        </div>
+
+        <div class="card table-card">
+          <div id="proxies-tools" class="table-tools">
+            <select id="filter-status" aria-label="Filter proxies">
+              <option value="all">All proxies</option>
+              <option value="working">Working</option>
+              <option value="failed">Failed</option>
+              <option value="untested">Untested</option>
+              <option value="archived">Archived</option>
+            </select>
+            <input id="search" type="search" placeholder="Search address, location or ISP" />
+            <div class="spacer"></div>
+            <select id="test-scope" aria-label="What to test">
+              <option value="untested">Untested</option>
+              <option value="failed">Failed</option>
+              <option value="working">Working (refresh locations)</option>
+              <option value="archived">Archived (re-test all)</option>
+            </select>
+            <button id="test-run" class="ghost">Test</button>
+            <button id="check-bans" class="ghost">Check bans</button>
+            <button id="ban-key-open" class="ghost" title="Optional: an APIVoid key adds its blacklist engines">APIVoid key</button>
+            <button id="archive-failed" class="ghost">Archive failed</button>
+            <button id="delete-failed" class="ghost danger">Delete failed</button>
+            <button id="delete-untested" class="ghost danger">Delete untested</button>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Proxy</th>
+                <th>Exit IP</th>
+                <th>Location</th>
+                <th>Network</th>
+                <th>Reputation</th>
+                <th>ISP</th>
+                <th>Latency</th>
+                <th>Tested</th>
+                <th class="actions-col"></th>
+              </tr>
+            </thead>
+            <tbody id="proxies-body"></tbody>
+          </table>
+          <div id="pager" class="table-tools pager" hidden>
+            <span class="dim">Rows per page</span>
+            <select id="page-size" aria-label="Rows per page">
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+              <option value="250">250</option>
+            </select>
+            <span id="page-info" class="dim"></span>
+            <div class="spacer"></div>
+            <button id="page-prev" class="ghost small">Previous</button>
+            <span id="page-label" class="dim"></span>
+            <button id="page-next" class="ghost small">Next</button>
+          </div>
+          <div id="proxies-empty" class="empty" hidden>
+            <p>No proxies yet. Open the Import tab to paste a list.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-import" class="tab-panel">
+        <div class="card">
+          <h2>Paste a list</h2>
+          <p class="hint">
+            One per line: <code>host:port</code>, <code>host:port:user:pass</code>,
+            <code>user:pass@host:port</code>, or <code>socks5://user:pass@host:port</code>.
+          </p>
+          <textarea
+            id="import-text"
+            spellcheck="false"
+            placeholder="198.51.100.7:8080&#10;socks5://user:pass@203.0.113.4:1080&#10;proxy.example.net:3128:user:secret"
+          ></textarea>
+          <div class="row gap">
+            <label class="field">
+              <span>Default protocol</span>
+              <select id="import-protocol">
+                <option value="http">HTTP</option>
+                <option value="socks5">SOCKS5</option>
+                <option value="socks4">SOCKS4</option>
+                <option value="https">HTTPS</option>
+              </select>
+            </label>
+            <label class="checkbox">
+              <input id="import-test" type="checkbox" checked />
+              <span>Test after adding</span>
+            </label>
+            <button id="import-button" class="primary">Add &amp; test</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Recurring imports</h2>
+          <p class="hint">
+            Point at a URL that serves the list. It is downloaded as plain text and
+            imported exactly like a pasted list, then fetched again every time the
+            interval is up. A recurring import is fetched directly; the proxies in it
+            are still tested through themselves.
+          </p>
+          <div class="row gap wrap">
+            <label class="field grow">
+              <span>List URL</span>
+              <input
+                id="import-url"
+                type="text"
+                spellcheck="false"
+                placeholder="https://example.com/proxies.txt"
+              />
+            </label>
+            <label class="field">
+              <span>Default protocol</span>
+              <select id="import-url-protocol">
+                <option value="http">HTTP</option>
+                <option value="socks5">SOCKS5</option>
+                <option value="socks4">SOCKS4</option>
+                <option value="https">HTTPS</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Refresh</span>
+              <select id="import-url-interval">
+                <option value="15">Every 15 minutes</option>
+                <option value="30">Every 30 minutes</option>
+                <option value="60" selected>Every hour</option>
+                <option value="180">Every 3 hours</option>
+                <option value="360">Every 6 hours</option>
+                <option value="720">Every 12 hours</option>
+                <option value="1440">Every day</option>
+              </select>
+            </label>
+            <label class="checkbox">
+              <input id="import-url-test" type="checkbox" checked />
+              <span>Test new</span>
+            </label>
+            <button id="import-url-add" class="ghost">Add recurring import</button>
+          </div>
+          <ul id="import-list" class="import-list"></ul>
+        </div>
+      </section>
+
+      <section id="tab-profiles" class="tab-panel">
+        <div class="card">
+          <h2>New browser profile</h2>
+          <p class="hint">
+            Each profile keeps its own persistent session (cookies, logins, storage)
+            that survives closing the window and restarting ProxMe. Sessions are never
+            shared between profiles.
+          </p>
+          <div class="row gap wrap">
+            <label class="field grow">
+              <span>Profile name</span>
+              <input id="profile-name" type="text" maxlength="80" placeholder="Work, Shopping, Research…" />
+            </label>
+            <label class="field grow">
+              <span>Proxy</span>
+              <select id="profile-proxy"></select>
+            </label>
+            <label class="checkbox">
+              <input id="profile-wipe" type="checkbox" />
+              <span>Wipe session data when closed</span>
+            </label>
+            <button id="profile-create" class="primary">Create &amp; open</button>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-tools">
+            <h2 class="inline-title">Profiles</h2>
+            <div class="spacer"></div>
+            <button id="profiles-refresh" class="ghost">Refresh</button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Profile</th>
+                <th>Proxy</th>
+                <th>Location</th>
+                <th>Session</th>
+                <th>Last opened</th>
+                <th>Opens</th>
+                <th class="actions-col"></th>
+              </tr>
+            </thead>
+            <tbody id="profiles-body"></tbody>
+          </table>
+          <div id="profiles-empty" class="empty" hidden>
+            <p>No profiles yet. Create one above to browse through a proxy.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-system" class="tab-panel">
+        <div class="layout-two">
+          <div class="card">
+            <h2>System proxy</h2>
+            <p class="hint" id="system-support-hint"></p>
+            <div id="system-status" class="system-status"></div>
+            <div class="row gap wrap">
+              <label class="field grow">
+                <span>Proxy for system traffic</span>
+                <select id="system-proxy"></select>
+              </label>
+              <button id="system-apply" class="primary">Apply to system</button>
+              <button id="system-clear" class="ghost">Restore system settings</button>
+            </div>
+            <ul class="notes">
+              <li>System traffic is sent to ProxMe's local relay, then through the proxy.</li>
+              <li>Keep ProxMe running while the system proxy is applied.</li>
+              <li>The previous settings are saved and restored automatically when ProxMe quits.</li>
+              <li>On macOS, ProxMe asks for administrator rights for this change.</li>
+              <li>On Linux, this changes the GNOME proxy settings. Other desktops are not supported.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h2>Active relays</h2>
+            <p class="hint">Loopback relays currently carrying proxy traffic.</p>
+            <ul id="relay-list" class="relay-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-about" class="tab-panel">
+        <div class="layout-two">
+          <div class="card">
+            <h2>Private by design</h2>
+            <ul class="notes">
+              <li>Nothing is sent to any analytics, sync or update service.</li>
+              <li>Proxy data and credentials stay in a local SQLite file.</li>
+              <li>Credentials are sealed with the operating system key store when available.</li>
+              <li>Proxy tests and location lookups run through the proxy being tested.</li>
+              <li>Recurring imports download their list from the URL you choose; the proxies found in it are then tested through themselves.</li>
+              <li>Location comes from one service only (ipwho.is), and each row's Location tooltip names it.</li>
+              <li>Check bans renders Scamalytics through each proxy and reads only the exit IP's score; nothing is sent about this machine.</li>
+              <li>An APIVoid key is optional: when saved, its blacklist engines are added to the same row.</li>
+              <li>Profile windows use a separate persistent session per profile.</li>
+              <li>Profile windows are proxied only: loopback is proxied too, so there is no direct fallback.</li>
+              <li>WebRTC non-proxied UDP is disabled and every permission request is denied.</li>
+              <li>Pages see a regular Chrome user agent and client hints, not Electron.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h2>Application</h2>
+            <dl class="info-list">
+              <dt>Version</dt><dd id="info-version">—</dd>
+              <dt>Electron</dt><dd id="info-electron">—</dd>
+              <dt>Chromium</dt><dd id="info-chrome">—</dd>
+              <dt>Platform</dt><dd id="info-platform">—</dd>
+              <dt>Credential storage</dt><dd id="info-encryption">—</dd>
+              <dt>Database</dt><dd><code id="info-database">—</code></dd>
+              <dt>User agent</dt><dd><code id="info-ua">—</code></dd>
+            </dl>
+            <div class="row gap">
+              <button id="open-data-folder" class="ghost">Open data folder</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="ban-key-dialog" class="modal">
+      <h2>APIVoid API key (optional)</h2>
+      <p class="hint">
+        Check bans already reads a free Scamalytics fraud score through each
+        proxy, with no key. An APIVoid key adds its named blacklist engines to
+        the same rows; it costs one credit per check and the free trial covers
+        50,000. The key is sealed with the operating system key store and stays
+        on this machine.
+      </p>
+      <input
+        id="ban-key-input"
+        type="password"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder="API key from apivoid.com"
+      />
+      <p id="ban-key-status" class="hint small"></p>
+      <div class="row gap">
+        <button id="ban-key-save" class="primary">Save key</button>
+        <button id="ban-key-remove" class="ghost danger">Remove key</button>
+        <div class="spacer"></div>
+        <button id="ban-key-close" class="ghost">Close</button>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none';"
+    />
+    <title>New tab</title>
+    <link rel="stylesheet" href="start.css" />
+  </head>
+  <body>
+    <main class="page">
+      <div class="heading">
+        <img class="mark" src="../img/logo-mark.png" alt="ProxMe logo" />
+        <div class="eyebrow">ProxMe profile session</div>
+        <h1 id="profile-name">Profile</h1>
+        <span id="session-badge" class="chip">persistent session</span>
+      </div>
+
+      <div class="grid">
+        <div class="cell">
+          <span>Proxy</span>
+          <strong id="proxy-label">—</strong>
+        </div>
+        <div class="cell">
+          <span>Exit location</span>
+          <strong id="location">Unknown</strong>
+        </div>
+        <div class="cell">
+          <span>Last known exit IP</span>
+          <strong id="exit-ip">—</strong>
+        </div>
+        <div class="cell">
+          <span>Proxy status</span>
+          <strong id="proxy-status">—</strong>
+        </div>
+      </div>
+
+      <p class="note">
+        This window always uses this profile's proxy. Cookies, logins and site
+        storage persist here across window closes and app restarts, and are kept
+        separate from every other profile.
+      </p>
+      <p class="note dim">
+        Type an address in the bar above, or
+        <a href="https://ipwho.is/">verify the exit IP</a> through this profile's
+        proxy.
+      </p>
+      <p class="fine">
+        WebRTC direct connections, permissions and local DNS lookups are disabled.
+      </p>
+    </main>
+    <script src="start.js"></script>
+  </body>
+</html>
